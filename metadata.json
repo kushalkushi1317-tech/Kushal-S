@@ -1,0 +1,6 @@
+{
+  "name": "FISHPICK — 3D Fresh Marine Fish Steak Explorer",
+  "description": "Interactive photorealistic 3D model of an Indian Kingfish (Surmai) physically sliced into 10 cross-section steaks for the FISHPICK seafood marketplace.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
