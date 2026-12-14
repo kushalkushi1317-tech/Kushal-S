@@ -115,6 +115,9 @@ async function startServer() {
   app.get('/healthz', (_req, res) => {
     res.status(200).json({ ok: true });
   });
+  app.get('/api/health', (_req, res) => {
+    res.status(200).json({ ok: true });
+  });
 
   // ---- REALTIME SSE (Authenticated per-user / per-seller channel scoping) ----
   app.get('/api/events', optionalAuth, (req: AuthedRequest, res) => {

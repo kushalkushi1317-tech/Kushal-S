@@ -602,7 +602,9 @@ export function FishDetailPage() {
                 <div className="max-w-md space-y-1">
                   <p className="font-display text-lg font-bold text-white">{listing.fishName}</p>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    {assetResolution.fallbackMessage}
+                    {'fallbackMessage' in assetResolution
+                      ? assetResolution.fallbackMessage
+                      : 'Dedicated 3D anatomical model is not yet registered for this species.'}
                   </p>
                 </div>
               </div>
