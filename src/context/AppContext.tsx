@@ -1,8 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { MANGALORE_DEFAULT_CENTER } from '../shared/geo';
-import { LanguageCode, translate } from '../shared/i18n';
+import { LanguageCode, translate, translateTextToKannada } from '../shared/i18n';
 import type { CartItemExpanded, Profile, Seller } from '../shared/types';
 import { apiFetch, setAuthToken, subscribeRealtimeEvents, type SseEventMessage } from '../lib/api';
+import { applyDomLanguage, disconnectDomLanguageObserver } from '../lib/domTranslator';
 
 export interface UserLocation {
   lat: number;
@@ -55,7 +56,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [seller, setSeller] = useState<Seller | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
-  const [language, setLanguage] = useState<LanguageCode>('en');
+  const [language, setLanguageState] = useState<LanguageCode>(() => {
+    try {
+      return window.localStorage.getItem('fishpick_lang') === 'kn' ? 'kn' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+  const languageRef = useRef<LanguageCode>(language);
+  languageRef.current = language;
+
+  const setLanguage = useCallback((nextLang: LanguageCode) => {
+    setLanguageState(nextLang);
+    try {
+      window.localStorage.setItem('fishpick_lang', nextLang);
+    } catch {
+      // ignore storage quota/privacy restrictions
+    }
+  }, []);
   const [location, setLocation] = useState<UserLocation>({
     lat: MANGALORE_DEFAULT_CENTER.lat,
     lng: MANGALORE_DEFAULT_CENTER.lng,
@@ -81,7 +99,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const notify = useCallback((message: string, tone: 'info' | 'success' | 'error' = 'info') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    setToasts((prev) => [...prev.slice(-3), { id, tone, message }]);
+    const localizedMessage =
+      languageRef.current === 'kn' ? translateTextToKannada(message) : message;
+    setToasts((prev) => [...prev.slice(-3), { id, tone, message: localizedMessage }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
     }, 4200);
@@ -235,6 +255,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
     return unsub;
   }, [profile?.id, seller?.id]);
+
+  // Synchronize full-page DOM translation & <html lang> whenever language changes
+  useEffect(() => {
+    applyDomLanguage(language);
+    return () => {
+      disconnectDomLanguageObserver();
+    };
+  }, [language]);
 
   const t = useCallback((key: string) => translate(language, key), [language]);
 

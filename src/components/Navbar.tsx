@@ -21,7 +21,7 @@ export function Navbar() {
 
   const roleDashboardLink =
     profile?.role === 'seller'
-      ? { to: '/seller', label: 'Fisherman Hub' }
+      ? { to: '/seller', label: t('nav.fishermanHub') }
       : profile?.role === 'rider'
         ? { to: '/rider', label: t('nav.rider') }
         : profile?.role === 'admin'
@@ -71,7 +71,7 @@ export function Navbar() {
                 : 'border-transparent text-slate-300 hover:text-white'
             }`}
           >
-            3D Fish Cutting
+            {t('nav.cutting3d')}
           </Link>
           <Link
             to="/orders"
@@ -81,7 +81,7 @@ export function Navbar() {
                 : 'border-transparent text-slate-300 hover:text-white'
             }`}
           >
-            Customer Hub
+            {t('nav.customerHub')}
           </Link>
           <Link
             to={roleDashboardLink?.to ?? '/seller'}
@@ -91,7 +91,7 @@ export function Navbar() {
                 : 'border-transparent text-slate-300 hover:text-teal-300'
             }`}
           >
-            {roleDashboardLink?.label ?? 'Fisherman Hub'}
+            {roleDashboardLink?.label ?? t('nav.fishermanHub')}
           </Link>
         </nav>
 
@@ -100,8 +100,10 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setLanguage(language === 'en' ? 'kn' : 'en')}
+            data-no-translate="true"
+            data-testid="language-toggle-btn"
             className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 border border-sky-200/15 hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
-            title="Switch between English and Kannada"
+            title={language === 'en' ? 'Switch to Kannada' : 'Switch to English'}
           >
             {language === 'en' ? 'ಕನ್ನಡ' : 'EN'}
           </button>
@@ -177,21 +179,21 @@ export function Navbar() {
             onClick={() => setMobileOpen(false)}
             className="block px-3 py-2.5 rounded-lg text-sm font-medium text-white hover:bg-white/10"
           >
-            3D Fish Cutting
+            {t('nav.cutting3d')}
           </Link>
           <Link
             to="/orders"
             onClick={() => setMobileOpen(false)}
             className="block px-3 py-2.5 rounded-lg text-sm font-medium text-white hover:bg-white/10"
           >
-            Customer Hub
+            {t('nav.customerHub')}
           </Link>
           <Link
             to={roleDashboardLink?.to ?? '/seller'}
             onClick={() => setMobileOpen(false)}
             className="block px-3 py-2.5 rounded-lg text-sm font-medium text-teal-300 hover:bg-white/10"
           >
-            {roleDashboardLink?.label ?? 'Fisherman Hub'}
+            {roleDashboardLink?.label ?? t('nav.fishermanHub')}
           </Link>
           <div className="pt-2 border-t border-white/10">
             {profile ? (
